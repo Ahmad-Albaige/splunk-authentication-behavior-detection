@@ -15,16 +15,16 @@
 
 
 * ###### Ubuntu Linux (VM) with Splunk Enterprise as the SIEM Solution
-* ###### 
+
 * ###### Windows 10 (VM) with Splunk Universal Forwarder
-* ###### 
+
 * ###### Windows Security Event Logs indexed by Splunk
 
 
 
 ## AlertLogic
 
-###### 
+
 
 ###### Trigger an alert if the user logs in successfully by using more than one type of logon (for example, local login and network login) within a certain period of time.
 
@@ -34,9 +34,6 @@
 
 ## Detection Logic (SPL)
 
-###### 
-
-###### 
 
 ###### *source="WinEventLog:Security" EventCode=4624*
 
@@ -52,25 +49,23 @@
 
 
 
-###### 
+
 
 ###### Example Detection
 
-###### 
+
 
 ###### When testing, a User Account produced:
 
-###### 
+
 
 ###### Local Interactive Logon Events ,Network logon events
 
-###### 
+
 
 ###### The alert triggered where both logon types have been detected for the same account, thereby confirming the effectiveness of the detection logic.
 
-###### 
 
-###### 
 
 ## SOC Triage Questions
 
