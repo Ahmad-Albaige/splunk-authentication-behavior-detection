@@ -2,7 +2,7 @@
 
 
 
-###### In this project, an soc analyst can identify anomalies in user authentication patterns.
+###### This is a self-directed, entry-level SOC analysis exercise designed to practice authentication log review and analyst triage thinking using Splunk.
 
 ###### Instead of triggering alerts based upon volume or failure, the attention turns to detecting instances in which a user logs in via a different means of authentication than the norm,
 
@@ -86,7 +86,7 @@ Whenever this alert is triggered, a analyst should ask:
 
 Limitations
 
-###### 
+###### This project reflects junior SOC-level analysis and focuses on investigation logic rather than production alert deployment.
 
 ###### This warning does not set up the long-term behavioral baseline It may also trigger based on legitimate activity (for instance, IT or teleworking).
 
