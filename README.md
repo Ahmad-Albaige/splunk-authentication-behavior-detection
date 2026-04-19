@@ -1,94 +1,73 @@
+# Authentication Behavior Detection (Splunk)
+
 ## Objective
 
+Detect changes in user authentication behavior by identifying accounts using multiple logon types within a short time frame.
 
+---
 
-###### This is a self-directed, entry-level SOC analysis exercise designed to practice authentication log review and analyst triage thinking using Splunk.
+## Scenario
 
-###### Instead of triggering alerts based upon volume or failure, the attention turns to detecting instances in which a user logs in via a different means of authentication than the norm,
+Instead of focusing only on failed logins, this analysis targets behavioral anomalies where a user account logs in using different authentication methods (e.g. local and network logons).
 
-###### though this may or may not actually be indicative of a problem.
-
-
+---
 
 ## Environment
 
+- Windows 10 (log source)
+- Splunk Universal Forwarder
+- Splunk Enterprise (Ubuntu VM)
 
-
-* ###### Ubuntu Linux (VM) with Splunk Enterprise as the SIEM Solution
-
-* ###### Windows 10 (VM) with Splunk Universal Forwarder
-
-* ###### Windows Security Event Logs indexed by Splunk
-
-
-
-## AlertLogic
-
-
-
-###### Trigger an alert if the user logs in successfully by using more than one type of logon (for example, local login and network login) within a certain period of time.
-
-###### This does not necessarily indicate malicious activity, but it does point towards a change in behaviour that should then be reviewed by an analyst.
-
-
+---
 
 ## Detection Logic (SPL)
 
+source="WinEventLog:Security" EventCode=4624
+| rex field=_raw "Logon\sType:\s*(?<LogonType>\d+)"
+| eval LogonType=tonumber(LogonType)
+| where LogonType IN (2,3,10)
+| stats dc(LogonType) as distinct_logon_types values(LogonType) as logon_types by Account_Name
+| where distinct_logon_types > 1
 
-###### *source="WinEventLog:Security" EventCode=4624*
+---
 
-###### *| rex field=\_raw "Logon\\sType:\\s\*(?<LogonType>\\d+)"*
+## What I Did
 
-###### *| eval LogonType=tonumber(LogonType)*
+- Queried Windows Security logs (Event ID 4624) in Splunk
+- Extracted and analyzed logon types
+- Built detection logic to identify accounts using multiple logon methods
+- Tested detection by generating different logon scenarios
 
-###### *| where LogonType IN (2,3,10)*
+---
 
-###### *| stats dc(LogonType) as distinct\_logon\_types values(LogonType) as logon\_types by Account\_Name*
+## Example Result
 
-###### *| where distinct\_logon\_types > 1*
+A user account triggered the detection by using:
+- Local interactive logon (Type 2)
+- Network logon (Type 3)
 
+---
 
+## Analyst Perspective
 
+This type of behavior may indicate:
+- Lateral movement
+- Use of multiple access methods
+- Deviation from normal user activity
 
+---
 
-###### Example Detection
+## Triage Considerations
 
+- Is this behavior expected for the user’s role?
+- Did this occur within normal working hours?
+- Has this pattern been observed before?
 
+---
 
-###### When testing, a User Account produced:
+## Skills Demonstrated
 
-
-
-###### Local Interactive Logon Events ,Network logon events
-
-
-
-###### The alert triggered where both logon types have been detected for the same account, thereby confirming the effectiveness of the detection logic.
-
-
-
-## SOC Triage Questions
-
-
-
-Whenever this alert is triggered, a analyst should ask:
-
-
-
-* ###### **What user account are we dealing with?**
-* ###### **What logon methods were used?**
-* ###### **Is it typical for the role or action that the user has engaged in?**
-* ###### **Was this within working hours?**
-* ###### **Should this be written down, tracked, and reported?**
-* ###### **Has this user shown similar logon behaviour in the past, or is this a deviation from their usual pattern?**
-
-
-
-Limitations
-
-###### This project reflects junior SOC-level analysis and focuses on investigation logic rather than production alert deployment.
-
-###### This warning does not set up the long-term behavioral baseline It may also trigger based on legitimate activity (for instance, IT or teleworking).
-
-###### More information is needed before taking steps
-
+- Splunk query development (SPL)
+- Authentication behavior analysis
+- Detection logic design
+- SOC triage thinking
